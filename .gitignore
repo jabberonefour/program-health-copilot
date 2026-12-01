@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.egg-info/
+
+# editor backups and macOS
+*~
+*.un~
+.*.swp
+.DS_Store

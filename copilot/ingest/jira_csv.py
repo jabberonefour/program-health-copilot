@@ -1,0 +1,77 @@
+"""Load a Jira CSV export (Issues > Export > CSV, all fields) into WorkItems.
+
+Jira column names vary by instance, so each field tries several aliases.
+"""
+
+from __future__ import annotations
+
+import csv
+from datetime import datetime
+from pathlib import Path
+
+from copilot.models import ItemType, ProjectSnapshot, WorkItem
+
+DONE_STATUSES = {"done", "closed", "resolved", "complete", "completed", "won't do"}
+
+ALIASES = {
+    "key": ["Issue key", "Key"],
+    "title": ["Summary", "Title"],
+    "status": ["Status"],
+    "assignee": ["Assignee"],
+    "priority": ["Priority"],
+    "labels": ["Labels"],
+    "created": ["Created"],
+    "updated": ["Updated"],
+    "resolved": ["Resolved", "Resolution date"],
+    "sprint": ["Sprint", "Fix Version/s", "Fix versions"],
+}
+
+DATE_FORMATS = ("%d/%b/%y %I:%M %p", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d", "%m/%d/%Y %H:%M")
+
+
+def _get(row: dict, field: str) -> str:
+    for name in ALIASES[field]:
+        if row.get(name):
+            return row[name].strip()
+    return ""
+
+
+def _parse_date(value: str) -> datetime | None:
+    for fmt in DATE_FORMATS:
+        try:
+            return datetime.strptime(value, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def load_jira_csv(path: str | Path, base_url: str = "", project_name: str = "jira") -> ProjectSnapshot:
+    items: list[WorkItem] = []
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            key = _get(row, "key")
+            if not key:
+                continue
+            created = _parse_date(_get(row, "created"))
+            updated = _parse_date(_get(row, "updated")) or created
+            labels = [lbl for lbl in _get(row, "labels").split() if lbl]
+            priority = _get(row, "priority")
+            if priority:
+                labels.append(priority)
+            assignee = _get(row, "assignee")
+            status = _get(row, "status")
+            items.append(WorkItem(
+                id=f"jira:{key}",
+                source="jira",
+                type=ItemType.ISSUE,
+                title=_get(row, "title"),
+                url=f"{base_url.rstrip('/')}/browse/{key}" if base_url else key,
+                state="closed" if status.lower() in DONE_STATUSES else "open",
+                created_at=created,
+                updated_at=updated,
+                closed_at=_parse_date(_get(row, "resolved")),
+                assignees=[assignee] if assignee and assignee.lower() != "unassigned" else [],
+                labels=labels,
+                milestone=_get(row, "sprint") or None,
+            ))
+    return ProjectSnapshot(name=project_name, items=items)
