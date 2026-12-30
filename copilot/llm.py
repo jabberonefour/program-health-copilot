@@ -20,7 +20,9 @@ GEMINI_MODEL = "gemini-3.8-flash"
 CLAUDE_MODEL = "claude-haiku-5-5"
 EMBEDDING_MODEL = "gemini-embedding-2"
 EMBEDDING_SIZE = 768
-MAX_OUTPUT_TOKENS = 16000
+# Thinking counts towards these. The first real Gemini report used 14,659, so 16,000 was too close.
+GEMINI_MAX_OUTPUT_TOKENS = 32000
+CLAUDE_MAX_OUTPUT_TOKENS = 16000     # the SDK wants streaming above about 21,000
 
 # US dollars per million tokens (input, output), for estimates only. Checked 2026-12-30.
 # Gemini: Vertex AI list price from January 1, 2027. Claude: Anthropic's own list price
@@ -117,7 +119,7 @@ class Gemini:
                     "system_instruction": system,
                     "response_mime_type": "application/json",
                     "response_json_schema": schema,
-                    "max_output_tokens": MAX_OUTPUT_TOKENS,
+                    "max_output_tokens": GEMINI_MAX_OUTPUT_TOKENS,
                 },
             )
         reason = response.candidates[0].finish_reason if response.candidates else "no answer"
@@ -144,7 +146,7 @@ class Claude:
         with _clear_errors(self.model):
             response = self.client.messages.create(
                 model=self.model,
-                max_tokens=MAX_OUTPUT_TOKENS,
+                max_tokens=CLAUDE_MAX_OUTPUT_TOKENS,
                 system=system,
                 messages=[{"role": "user", "content": prompt}],
                 output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}},

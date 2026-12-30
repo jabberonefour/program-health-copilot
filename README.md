@@ -2,7 +2,7 @@
 
 AI assistant that reads everything a program produces (GitHub issues and PRs, Jira exports, meeting notes) and tells you what's off-track and why, with citations.
 
-> Status: **Weekend 2 of 4 in progress.** Ingest, the risk-signal engine, cited status reports and cited Q&A are built. The AI parts are tested with a scripted model only and have not been run against Gemini or Claude yet. The dashboard and the Cloud Run deploy come next.
+> Status: **Weekend 2 of 4 in progress.** Ingest, the risk-signal engine, cited status reports and cited Q&A are built. The first real Gemini report (December 30, 2026) covered 15 of the 16 planted risks and every claim passed the citation check. Q&A and Claude have not been run against a real model yet. The dashboard and the Cloud Run deploy come next.
 
 ## What works today
 
@@ -105,7 +105,7 @@ pytest
 ## Roadmap
 
 - [x] Weekend 1: ingest (GitHub, Jira CSV), signal engine, tests, CI
-- [ ] Weekend 2: Gemini (Vertex AI) report generation with citations; embeddings + RAG Q&A; Claude Haiku comparison (built; first run against real models still to do)
+- [ ] Weekend 2: Gemini (Vertex AI) report generation with citations; embeddings + RAG Q&A; Claude Haiku comparison (built; first Gemini report done, Q&A and Claude still to run)
 - [ ] Weekend 3: FastAPI + dashboard/chat frontend; Docker; deploy to Cloud Run with Cloud SQL (pgvector)
 - [ ] Weekend 4: eval harness (precision/recall, citation accuracy, cost per report), demo video
 

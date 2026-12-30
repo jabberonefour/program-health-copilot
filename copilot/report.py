@@ -31,7 +31,9 @@ not just the flag itself. In "next_step", suggest one concrete action.
 - text_risks: delivery risks that notes, comments or descriptions show and that no flagged risk covers, most \
 serious first. Look for work carried over again and again, promises that don't fit the plan, one person \
 everything depends on, deadlines set by someone outside the team, limits that will be hit, and work called done \
-that isn't. Leave out anything already settled. An empty list is fine.
+that isn't. Compare every date in the sources with today's date. If someone outside the team needs an answer or a \
+decision today or in the next few days, list that first as its own risk, even if a related risk is flagged. \
+Leave out anything already settled. An empty list is fine.
 next_step is advice. Keep it to one sentence and add no new facts or numbers.
 
 {CITATION_RULES}"""
