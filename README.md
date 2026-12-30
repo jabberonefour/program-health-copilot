@@ -2,7 +2,7 @@
 
 AI assistant that reads everything a program produces (GitHub issues and PRs, Jira exports, meeting notes) and tells you what's off-track and why, with citations.
 
-> Status: **Weekend 2 of 4 in progress.** Ingest, the risk-signal engine, cited status reports and cited Q&A are built. The first real Gemini report (December 30, 2026) covered 15 of the 16 planted risks and every claim passed the citation check. Q&A and Claude have not been run against a real model yet. The dashboard and the Cloud Run deploy come next.
+> Status: **Weekend 2 of 4 built.** Ingest, the risk-signal engine, cited status reports and cited Q&A are built. Real Gemini runs on the sample data (December 30, 2026) covered 15 of 16 planted risks, then all 16 after a prompt fix. That fix was made on the same data, so it is not proof for other projects. Claude has not been run yet. The dashboard and the Cloud Run deploy come next.
 
 ## What works today
 
@@ -55,7 +55,7 @@ python -m copilot.cli report --repo owner/repo --since 2026-12-01 --notes path/t
 
 (In zsh, the macOS default, write `${=SOURCES}` instead of `$SOURCES`.)
 
-**How citations are checked.** The model must give a source and a word-for-word quote for every claim. Code then rejects a claim if the source wasn't in the prompt, the quote isn't in that source, a number in the claim isn't in a cited source, or the claim contains a link. The model gets one chance to fix what failed. Anything that still fails is left out, and the report says how many problems there were. This catches invented sources, quotes and figures. It does not prove that a real quote supports the claim, which is what the weekend 4 judge is for.
+**How citations are checked.** The model must give a source and a word-for-word quote for every claim. Code then rejects a claim if the source wasn't in the prompt, the quote isn't in that source, a number in the claim isn't in a cited source, or the claim contains a link. The model gets one chance to fix what failed. Anything that still fails is left out, and the report says how many problems there were. This catches invented sources, quotes and figures. It does not prove that a real quote supports the claim. In one real run, a claim said the status was "reported as yellow to clinics" when the notes say it *will be*, and it passed. Catching that is what the weekend 4 judge is for.
 
 **How search works.** `ask` merges keyword search (BM25) with `gemini-embedding-2` embeddings. Vectors are cached in `.copilot_cache/`. Add `--keyword-only` to skip embeddings.
 
@@ -105,7 +105,7 @@ pytest
 ## Roadmap
 
 - [x] Weekend 1: ingest (GitHub, Jira CSV), signal engine, tests, CI
-- [ ] Weekend 2: Gemini (Vertex AI) report generation with citations; embeddings + RAG Q&A; Claude Haiku comparison (built; first Gemini report done, Q&A and Claude still to run)
+- [ ] Weekend 2: Gemini (Vertex AI) report generation with citations; embeddings + RAG Q&A; Claude Haiku comparison (built and run with Gemini; Claude comparison still to run)
 - [ ] Weekend 3: FastAPI + dashboard/chat frontend; Docker; deploy to Cloud Run with Cloud SQL (pgvector)
 - [ ] Weekend 4: eval harness (precision/recall, citation accuracy, cost per report), demo video
 
