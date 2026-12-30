@@ -44,10 +44,10 @@ SOURCES="--snapshot $F/github_snapshot.json --threads $F/github_threads.json --j
 python -m copilot.cli report $SOURCES --dry-run
 python -m copilot.cli ask "Has the load test been done?" $SOURCES --dry-run
 
-# These call a model, so they need the Google Cloud setup below
+# These call a model, so they need a key (see Setup)
 python -m copilot.cli report $SOURCES
 python -m copilot.cli ask "Has the load test been done?" $SOURCES
-python -m copilot.cli report $SOURCES --model claude
+python -m copilot.cli report $SOURCES --model claude   # Vertex AI only
 
 # A live repo
 python -m copilot.cli report --repo owner/repo --since 2026-12-01 --notes path/to/notes
@@ -68,7 +68,7 @@ Meeting notes ────────────┴─────────
                                                   │
                     report: everything that fits  │  ask: search (BM25 + embeddings)
                                                   ▼
-                              Gemini or Claude on Vertex AI ─► Citation check ─► Report or answer
+                              Gemini, or Claude on Vertex AI ─► Citation check ─► Report or answer
 ```
 
 **Key design decision:** deterministic rules *detect* risks; the LLM only *explains* them. Every flag is explainable, unit-tested and free to compute, and the LLM can't change the status, the score or the list of flagged risks.
@@ -97,7 +97,10 @@ cp .env.example .env          # add GITHUB_TOKEN
 pytest
 ```
 
-For `report` and `ask`, create a Google Cloud project, enable the Vertex AI API, put the project id in `.env` as `GOOGLE_CLOUD_PROJECT`, and sign in with `gcloud auth application-default login`. For `--model claude`, also enable Claude Haiku in Vertex AI Model Garden. If your Google organization restricts partner model features, an admin may need to allow `structured_outputs`.
+`report` and `ask` need one of these in `.env`:
+
+- **`GEMINI_API_KEY` (free to start).** Create a key in [Google AI Studio](https://aistudio.google.com/apikey), in a project with no billing linked. Google uses free-tier prompts to improve its products, so use it only with the sample data or public repos.
+- **`GOOGLE_CLOUD_PROJECT` (billed).** Enable the Vertex AI API and sign in with `gcloud auth application-default login`. `--model claude` needs this, plus Claude Haiku enabled in Model Garden. If your Google organization restricts partner model features, an admin may need to allow `structured_outputs`.
 
 ## Roadmap
 

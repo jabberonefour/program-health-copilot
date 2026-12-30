@@ -1,7 +1,9 @@
 """The models, behind one small interface so they can be swapped and compared.
 
-Both run on Vertex AI with the same Google sign-in:
-    gcloud auth application-default login
+Gemini runs in one of two ways:
+    GEMINI_API_KEY set        Google AI Studio, which has a free tier
+    GOOGLE_CLOUD_PROJECT set  Vertex AI, signed in with `gcloud auth application-default login`
+The API key wins if both are set. Claude runs on Vertex AI only.
 """
 
 from __future__ import annotations
@@ -87,9 +89,18 @@ def _parse(text: str | None, model: str) -> dict:
 
 def _genai_client():
     from google import genai
+    # The free tier has low per-minute limits, so wait and try again when one is hit.
+    retry = {"retry_options": {"attempts": 6, "initial_delay": 5, "max_delay": 60, "http_status_codes": [429, 503]}}
+    if key := os.environ.get("GEMINI_API_KEY"):
+        return genai.Client(vertexai=False, api_key=key, http_options=retry)
+    if not os.environ.get("GOOGLE_CLOUD_PROJECT"):
+        raise LLMError(
+            "No Gemini access is set up. Add GEMINI_API_KEY to .env (free key: https://aistudio.google.com/apikey) "
+            "or GOOGLE_CLOUD_PROJECT for Vertex AI. Use --dry-run to try this without a model."
+        )
     project, location = _project_and_location()
     with _clear_errors("Vertex AI"):
-        return genai.Client(vertexai=True, project=project, location=location)
+        return genai.Client(vertexai=True, project=project, location=location, http_options=retry)
 
 
 class Gemini:

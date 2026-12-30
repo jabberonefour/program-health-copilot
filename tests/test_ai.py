@@ -286,14 +286,24 @@ def test_each_text_is_embedded_on_its_own():
 # --- command line -------------------------------------------------------------------------
 
 def test_dry_runs_need_no_credentials(capsys, monkeypatch):
-    monkeypatch.delenv("GOOGLE_CLOUD_PROJECT", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "")
     assert main(["report", *SOURCES, "--dry-run"]) == 0
     assert "Today is Friday, December 18, 2026." in capsys.readouterr().out
     assert main(["ask", "Is the load test done?", *SOURCES, "--dry-run"]) == 0
     assert "Weekly sync" in capsys.readouterr().out
 
 
-def test_missing_google_project_is_explained(capsys, monkeypatch):
+def test_missing_setup_is_explained(capsys, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "")
     assert main(["report", *SOURCES]) == 1
+    assert "GEMINI_API_KEY" in capsys.readouterr().err
+    assert main(["report", *SOURCES, "--model", "claude"]) == 1
     assert "GOOGLE_CLOUD_PROJECT is not set" in capsys.readouterr().err
+
+
+def test_api_key_is_used_even_when_a_cloud_project_is_set(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "p")
+    assert Gemini().client.vertexai is False

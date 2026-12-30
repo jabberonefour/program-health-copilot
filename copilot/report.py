@@ -197,7 +197,7 @@ def footer(usage: Usage | None, dropped: list[str]) -> list[str]:
     if usage:
         cost = usage.to_dict()["estimated_cost_usd"]
         out.append(f"Written by {usage.model} from {usage.input_tokens:,} input and {usage.output_tokens:,} "
-                   "output tokens" + (f", about ${cost:.4f}." if cost is not None else "."))
+                   "output tokens" + (f", about ${cost:.4f} at list price (free-tier use costs nothing)." if cost is not None else "."))
     if dropped:
         out.append(f"{len(dropped)} problem(s) failed the citation check and were left out.")
     return out
