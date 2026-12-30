@@ -5,6 +5,8 @@ Examples:
     python -m copilot.cli jira path/to/export.csv --base-url https://yourco.atlassian.net
     python -m copilot.cli fixture tests/fixtures/sample_snapshot.json
     python -m copilot.cli github owner/repo --json > report.json
+    python -m copilot.cli report --repo owner/repo --notes notes/
+    python -m copilot.cli ask "What is blocking launch?" --repo owner/repo --notes notes/
 """
 
 from __future__ import annotations
@@ -13,7 +15,9 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
+
+from dotenv import load_dotenv
 
 from copilot.models import ItemType, Milestone, ProjectSnapshot, WorkItem
 from copilot.signals.rules import HealthReport, assess
@@ -59,7 +63,62 @@ def render_markdown(report: HealthReport) -> str:
     return "\n".join(lines)
 
 
+def load_sources(args: argparse.Namespace) -> tuple[ProjectSnapshot, list]:
+    """Combine every source named on the command line into one project."""
+    from copilot.ingest.notes import attach_threads, load_notes
+    snaps = []
+    if args.repo:
+        from copilot.ingest.github import load_repo
+        snaps.append(load_repo(args.repo, token=os.environ.get("GITHUB_TOKEN"), since=args.since,
+                               include_comments=True))
+    if args.snapshot:
+        snaps.append(load_fixture(args.snapshot))
+    if args.jira:
+        from copilot.ingest.jira_csv import load_jira_csv
+        snaps.append(load_jira_csv(args.jira, base_url=args.base_url))
+    snap = ProjectSnapshot(
+        name=args.name or (snaps[0].name if snaps else "project"),
+        items=[i for s in snaps for i in s.items],
+        milestones=[m for s in snaps for m in s.milestones],
+    )
+    if args.threads:
+        attach_threads(args.threads, snap)
+    return snap, load_notes(args.notes) if args.notes else []
+
+
+def run_ai(args: argparse.Namespace) -> int:
+    from copilot import qa, report as status
+    from copilot.evidence import build_evidence
+    from copilot.llm import GeminiEmbedder, make_llm
+    from copilot.retrieval import Index
+
+    now = datetime.fromisoformat(args.now) if args.now else datetime.now(timezone.utc)
+    snap, notes = load_sources(args)
+    health = assess(snap, now=now)
+    evidence = build_evidence(snap, notes, health)
+
+    if args.source == "report":
+        if args.dry_run:
+            chosen, _ = status.select_evidence(evidence, health)
+            print(f"{status.SYSTEM}\n\n{status.build_prompt(chosen, now)}")
+            return 0
+        result = status.write_report(health, evidence, make_llm(args.model), now)
+        text = status.render_report(result)
+    else:
+        if args.dry_run:
+            for n, e in enumerate(qa.retrieve(args.question, Index(evidence)), 1):
+                print(f"{n}. {e.title}" + (f": {e.url}" if e.url else ""))
+            return 0
+        llm = make_llm(args.model)
+        index = Index(evidence, None if args.keyword_only else GeminiEmbedder())
+        result = qa.answer(args.question, index, llm, now)
+        text = qa.render_answer(result)
+    print(json.dumps(result.to_dict(), indent=2) if args.json else text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    load_dotenv()
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", help="Print JSON instead of Markdown")
     common.add_argument("--now", help="ISO datetime to evaluate against (for repeatable demos)")
@@ -78,7 +137,34 @@ def main(argv: list[str] | None = None) -> int:
     fx = sub.add_parser("fixture", parents=[common], help="Analyze a saved JSON snapshot")
     fx.add_argument("path")
 
+    ai = argparse.ArgumentParser(add_help=False)
+    ai.add_argument("--repo", help="Live GitHub repo (owner/repo)")
+    ai.add_argument("--since", help="ISO date, only GitHub items updated after this")
+    ai.add_argument("--snapshot", help="Saved GitHub snapshot (JSON), instead of --repo")
+    ai.add_argument("--threads", help="Saved descriptions and comments (JSON) for the snapshot")
+    ai.add_argument("--jira", help="Jira CSV export")
+    ai.add_argument("--base-url", default="", help="Jira site, for links")
+    ai.add_argument("--notes", help="Folder of meeting notes (.md or .txt)")
+    ai.add_argument("--name", help="Project name to show")
+    ai.add_argument("--model", choices=["gemini", "claude"], default="gemini")
+    ai.add_argument("--dry-run", action="store_true",
+                    help="No model call: report prints the prompt, ask prints the sources it would read")
+
+    sub.add_parser("report", parents=[common, ai], help="Write a cited status report")
+    ask = sub.add_parser("ask", parents=[common, ai], help="Answer a question with citations")
+    ask.add_argument("question")
+    ask.add_argument("--keyword-only", action="store_true", help="Search without embeddings")
+
     args = parser.parse_args(argv)
+    if args.source in ("report", "ask"):
+        if not (args.repo or args.snapshot or args.jira or args.notes):
+            parser.error("name at least one source: --repo, --snapshot, --jira or --notes")
+        from copilot.llm import LLMError
+        try:
+            return run_ai(args)
+        except LLMError as e:
+            print(f"Error: {e}", file=sys.stderr)
+            return 1
 
     if args.source == "github":
         from copilot.ingest.github import load_repo

@@ -14,7 +14,7 @@ from typing import Iterator
 
 import requests
 
-from copilot.models import ItemType, Milestone, ProjectSnapshot, WorkItem
+from copilot.models import Comment, ItemType, Milestone, ProjectSnapshot, WorkItem
 
 API = "https://api.github.com"
 
@@ -64,6 +64,7 @@ def normalize_item(raw: dict, repo: str, pr_draft: dict[int, bool] | None = None
         labels=[lbl["name"] for lbl in raw.get("labels") or []],
         milestone=(raw.get("milestone") or {}).get("title"),
         is_draft=bool(raw.get("draft") or (pr_draft or {}).get(number, False)),
+        body=raw.get("body") or "",
     )
 
 
@@ -82,12 +83,35 @@ def count_reopens(client: GitHubClient, repo: str, number: int) -> int:
     return sum(1 for e in events if e.get("event") == "reopened")
 
 
+def attach_comments(client: GitHubClient, repo: str, items: list[WorkItem], since: str | None = None) -> None:
+    """Add issue and PR conversation comments, newest 1,000 for the whole repo.
+
+    One repo-wide listing costs at most 10 requests, however many items there are.
+    Inline code review comments live on another endpoint and are not read.
+    """
+    by_number = {item.id.rsplit("#", 1)[1]: item for item in items}
+    params = {"sort": "updated", "direction": "desc"}
+    if since:
+        params["since"] = since
+    for raw in client.paginate(f"/repos/{repo}/issues/comments", params):
+        item = by_number.get(raw["issue_url"].rsplit("/", 1)[1])
+        if item:
+            item.comments.append(Comment(
+                author=(raw.get("user") or {}).get("login", "ghost"),
+                created_at=_parse_dt(raw["created_at"]),
+                body=raw.get("body") or "",
+            ))
+    for item in items:
+        item.comments.sort(key=lambda c: c.created_at)
+
+
 def load_repo(
     repo: str,
     token: str | None = None,
     since: str | None = None,
     reopen_check_limit: int = 50,
     client: GitHubClient | None = None,
+    include_comments: bool = False,
 ) -> ProjectSnapshot:
     """Fetch a repo's issues, PRs and milestones as a ProjectSnapshot.
 
@@ -107,6 +131,9 @@ def load_repo(
             number = int(item.id.rsplit("#", 1)[1])
             item.reopen_count = count_reopens(client, repo, number)
             checked += 1
+
+    if include_comments:
+        attach_comments(client, repo, items, since)
 
     milestones = [
         normalize_milestone(m)

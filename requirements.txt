@@ -1,3 +1,5 @@
 requests>=2.31
 python-dotenv>=1.0
+google-genai>=3.12,<4
+anthropic[vertex]>=2.25,<3
 pytest>=8.0

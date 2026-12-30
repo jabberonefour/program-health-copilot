@@ -1,0 +1,20 @@
+{
+  "note": "Questions for the invented booking app history. Sources are the places that answer each one. Keep this file out of anything the copilot reads.",
+  "answerable": [
+    {"question": "Who can deploy to production while Callum is on leave?", "risk": "T1", "sources": ["notes/2026-12-09-weekly-sync.md", "notes/2026-12-16-weekly-sync.md", "jira:BOOK-18"]},
+    {"question": "Is the waitlist in the pilot scope, and how long will it take?", "risk": "T2", "sources": ["notes/2026-12-09-weekly-sync.md", "notes/2026-12-16-weekly-sync.md", "github:larkspur/booking-app#334", "jira:BOOK-24"]},
+    {"question": "Can we send enough emails for the pilot?", "risk": "T3", "sources": ["notes/2026-11-18-weekly-sync.md", "jira:BOOK-8"]},
+    {"question": "Has the load test been done?", "risk": "T4", "sources": ["notes/2026-12-16-weekly-sync.md", "github:larkspur/booking-app#324"]},
+    {"question": "Is rescheduling really finished?", "risk": "T5", "sources": ["notes/2026-12-16-weekly-sync.md", "jira:BOOK-21", "github:larkspur/booking-app#310"]},
+    {"question": "Would Saguaro Dental accept a later launch, and by when do we have to tell them?", "risk": "T6", "sources": ["notes/2026-12-10-saguaro-dental-call.md"]},
+    {"question": "Why do clients still get two reminder emails?", "risk": "E2", "sources": ["github:larkspur/booking-app#306"]},
+    {"question": "What is holding up the double booking fix?", "risk": "E1", "sources": ["github:larkspur/booking-app#316", "notes/2026-12-16-weekly-sync.md"]},
+    {"question": "Who owns the staff export privacy bug?", "risk": "E3", "sources": ["github:larkspur/booking-app#336", "notes/2026-12-16-weekly-sync.md"]},
+    {"question": "Who is overloaded?", "risk": "E7", "sources": ["signal:8", "signal:9"]}
+  ],
+  "unanswerable": [
+    "What is the budget for the pilot?",
+    "Which hospital chain is joining after the pilot?",
+    "What did Fernhollow Clinic pay for its last booking system?"
+  ]
+}

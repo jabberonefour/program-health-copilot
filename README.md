@@ -2,7 +2,7 @@
 
 AI assistant that reads everything a program produces (GitHub issues and PRs, Jira exports, meeting notes) and tells you what's off-track and why, with citations.
 
-> Status: **Weekend 1 of 4 complete.** Data ingest and the risk-signal engine are built and tested. Gemini-powered reports, RAG Q&A, the dashboard and the Cloud Run deploy come next.
+> Status: **Weekend 2 of 4 in progress.** Ingest, the risk-signal engine, cited status reports and cited Q&A are built. The AI parts are tested with a scripted model only and have not been run against Gemini or Claude yet. The dashboard and the Cloud Run deploy come next.
 
 ## What works today
 
@@ -19,7 +19,7 @@ python -m copilot.cli fixture tests/fixtures/booking_app/github_snapshot.json --
 python -m copilot.cli jira tests/fixtures/booking_app/jira_export.csv --base-url https://jira.example --now 2026-12-18T17:00:00+00:00
 ```
 
-The same folder has issue comments (`github_threads.json`) and meeting notes (`notes/`), which nothing reads yet. `tests/fixtures/booking_app_answer_key.json` lists the planted risks. It sits outside the folder so the copilot never reads its own answers.
+The same folder has issue comments (`github_threads.json`) and meeting notes (`notes/`), which `report` and `ask` read. `tests/fixtures/booking_app_answer_key.json` lists the planted risks and `booking_app_questions.json` has test questions. Both sit outside the folder so the copilot never reads its own answers.
 
 Sample output (demo fixture):
 
@@ -33,17 +33,47 @@ Sample output (demo fixture):
 ...
 ```
 
+## Status reports and Q&A
+
+Both commands combine GitHub, Jira and meeting notes. `--dry-run` works without a Google account: `report` prints the exact prompt, and `ask` lists the sources it would read.
+
+```bash
+F=tests/fixtures/booking_app
+SOURCES="--snapshot $F/github_snapshot.json --threads $F/github_threads.json --jira $F/jira_export.csv --base-url https://jira.example --notes $F/notes --now 2026-12-18T17:00:00+00:00"
+
+python -m copilot.cli report $SOURCES --dry-run
+python -m copilot.cli ask "Has the load test been done?" $SOURCES --dry-run
+
+# These call a model, so they need the Google Cloud setup below
+python -m copilot.cli report $SOURCES
+python -m copilot.cli ask "Has the load test been done?" $SOURCES
+python -m copilot.cli report $SOURCES --model claude
+
+# A live repo
+python -m copilot.cli report --repo owner/repo --since 2026-12-01 --notes path/to/notes
+```
+
+(In zsh, the macOS default, write `${=SOURCES}` instead of `$SOURCES`.)
+
+**How citations are checked.** The model must give a source and a word-for-word quote for every claim. Code then rejects a claim if the source wasn't in the prompt, the quote isn't in that source, a number in the claim isn't in a cited source, or the claim contains a link. The model gets one chance to fix what failed. Anything that still fails is left out, and the report says how many problems there were. This catches invented sources, quotes and figures. It does not prove that a real quote supports the claim, which is what the weekend 4 judge is for.
+
+**How search works.** `ask` merges keyword search (BM25) with `gemini-embedding-2` embeddings. Vectors are cached in `.copilot_cache/`. Add `--keyword-only` to skip embeddings.
+
 ## Architecture
 
 ```
-GitHub API ─┐
-Jira CSV  ──┼─► Normalize (WorkItem, Milestone) ─► Signal engine (rules) ─► Health score + risks
-Notes     ──┘                                         │
-                                                      └─► [next] Gemini on Vertex AI writes the
-                                                          report and explains each risk, with citations
+GitHub, Jira ─► Normalize (WorkItem, Milestone) ─► Signal engine (rules) ─► Status, score, flagged risks
+                          │                                                          │
+Meeting notes ────────────┴──────────────► Evidence pieces ◄─────────────────────────┘
+                                                  │
+                    report: everything that fits  │  ask: search (BM25 + embeddings)
+                                                  ▼
+                              Gemini or Claude on Vertex AI ─► Citation check ─► Report or answer
 ```
 
-**Key design decision:** deterministic rules *detect* risks; the LLM only *explains* them. Every flag is explainable, unit-tested and free to compute, and the LLM can't invent a risk that has no evidence.
+**Key design decision:** deterministic rules *detect* risks; the LLM only *explains* them. Every flag is explainable, unit-tested and free to compute, and the LLM can't change the status, the score or the list of flagged risks.
+
+Some risks only show up in conversation, such as a promise made on a call. The LLM may report those in a separate section, "Also found in notes and comments". Each one needs a checked quote, and none of them affect the score.
 
 ## Risk rules
 
@@ -67,13 +97,15 @@ cp .env.example .env          # add GITHUB_TOKEN
 pytest
 ```
 
+For `report` and `ask`, create a Google Cloud project, enable the Vertex AI API, put the project id in `.env` as `GOOGLE_CLOUD_PROJECT`, and sign in with `gcloud auth application-default login`. For `--model claude`, also enable Claude Haiku in Vertex AI Model Garden. If your Google organization restricts partner model features, an admin may need to allow `structured_outputs`.
+
 ## Roadmap
 
 - [x] Weekend 1: ingest (GitHub, Jira CSV), signal engine, tests, CI
-- [ ] Weekend 2: Gemini (Vertex AI) report generation with citations; embeddings + RAG Q&A; Claude Haiku comparison
+- [ ] Weekend 2: Gemini (Vertex AI) report generation with citations; embeddings + RAG Q&A; Claude Haiku comparison (built; first run against real models still to do)
 - [ ] Weekend 3: FastAPI + dashboard/chat frontend; Docker; deploy to Cloud Run with Cloud SQL (pgvector)
 - [ ] Weekend 4: eval harness (precision/recall, citation accuracy, cost per report), demo video
 
 ## Tech stack
 
-Python 3.12+, requests, pytest, GitHub Actions. Coming: FastAPI, Vertex AI (Gemini Flash, Claude Haiku), Cloud SQL + pgvector, Cloud Run.
+Python 3.12+, requests, Vertex AI (Gemini 3.8 Flash, Gemini Embedding 2, Claude Haiku 5.5), pytest, GitHub Actions. Coming: FastAPI, Cloud SQL + pgvector, Cloud Run.
