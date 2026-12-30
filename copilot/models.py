@@ -23,6 +23,13 @@ class Severity(str, Enum):
 
 
 @dataclass
+class Comment:
+    author: str
+    created_at: datetime | None
+    body: str
+
+
+@dataclass
 class WorkItem:
     id: str                      # e.g. "github:owner/repo#123" or "jira:PROJ-42"
     source: str                  # "github" | "jira"
@@ -38,6 +45,8 @@ class WorkItem:
     milestone: str | None = None
     reopen_count: int = 0
     is_draft: bool = False
+    body: str = ""
+    comments: list[Comment] = field(default_factory=list)
 
     @property
     def is_open(self) -> bool:
@@ -53,6 +62,8 @@ class WorkItem:
         d["type"] = self.type.value
         for key in ("created_at", "updated_at", "closed_at"):
             d[key] = d[key].isoformat() if d[key] else None
+        for comment in d["comments"]:
+            comment["created_at"] = comment["created_at"].isoformat() if comment["created_at"] else None
         return d
 
 

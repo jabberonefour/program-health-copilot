@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterator, TextIO
 
-from copilot.models import ItemType, ProjectSnapshot, WorkItem
+from copilot.models import Comment, ItemType, ProjectSnapshot, WorkItem
 
 DONE_STATUSES = {"done", "closed", "resolved", "complete", "completed", "won't do"}
 
@@ -27,6 +27,8 @@ ALIASES = {
     "updated": ["Updated"],
     "resolved": ["Resolved", "Resolution date"],
     "sprint": ["Sprint", "Fix Version/s", "Fix versions"],
+    "description": ["Description"],
+    "comments": ["Comment", "Comments"],
 }
 
 DATE_FORMATS = ("%d/%b/%y %I:%M %p", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d", "%m/%d/%Y %H:%M")
@@ -66,6 +68,14 @@ def _parse_date(value: str) -> datetime | None:
     return None
 
 
+def _parse_comment(value: str) -> Comment:
+    """Jira exports a comment as "date;author;text". Anything else is kept as plain text."""
+    parts = value.split(";", 2)
+    if len(parts) == 3 and (when := _parse_date(parts[0].strip())):
+        return Comment(author=parts[1].strip(), created_at=when, body=parts[2].strip())
+    return Comment(author="", created_at=None, body=value)
+
+
 def load_jira_csv(path: str | Path, base_url: str = "", project_name: str = "jira") -> ProjectSnapshot:
     items: list[WorkItem] = []
     with open(path, newline="", encoding="utf-8-sig") as f:
@@ -94,5 +104,7 @@ def load_jira_csv(path: str | Path, base_url: str = "", project_name: str = "jir
                 assignees=[assignee] if assignee and assignee.lower() != "unassigned" else [],
                 labels=labels,
                 milestone=_get(row, "sprint") or None,
+                body=_get(row, "description"),
+                comments=[_parse_comment(c) for c in _get_all(row, "comments")],
             ))
     return ProjectSnapshot(name=project_name, items=items)

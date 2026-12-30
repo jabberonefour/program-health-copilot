@@ -16,3 +16,11 @@ jobs:
       - run: pytest -q
       - name: Demo report
         run: python -m copilot.cli fixture tests/fixtures/sample_snapshot.json --now 2026-11-30T12:00:00+00:00
+      - name: AI report prompt (no model call)
+        run: >
+          python -m copilot.cli report --dry-run
+          --snapshot tests/fixtures/booking_app/github_snapshot.json
+          --threads tests/fixtures/booking_app/github_threads.json
+          --jira tests/fixtures/booking_app/jira_export.csv
+          --notes tests/fixtures/booking_app/notes
+          --now 2026-12-18T17:00:00+00:00
