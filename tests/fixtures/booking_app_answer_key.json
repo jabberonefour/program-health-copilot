@@ -1,0 +1,201 @@
+{
+  "note": "Answer key for tests/fixtures/booking_app. Everything here is invented. Keep this file out of anything the copilot reads.",
+  "now": "2026-12-18T17:00:00+00:00",
+  "jira_base_url": "https://jira.example",
+  "engine_should_flag": [
+    {
+      "id": "E1",
+      "source": "github",
+      "rule": "stale_pr",
+      "severity": "high",
+      "evidence": "https://github.example/larkspur/booking-app/pull/316",
+      "risk": "The double booking fix has sat for 24 days.",
+      "background": "It waits on a review from Tobias, who is overloaded. The bug it fixes (#312) is still live."
+    },
+    {
+      "id": "E2",
+      "source": "github",
+      "rule": "reopened_issue",
+      "severity": "high",
+      "evidence": "https://github.example/larkspur/booking-app/issues/306",
+      "risk": "Double reminder emails came back twice.",
+      "background": "Three different causes: no check, worker restart, then two workers."
+    },
+    {
+      "id": "E3",
+      "source": "github",
+      "rule": "unassigned_blocker",
+      "severity": "high",
+      "evidence": "https://github.example/larkspur/booking-app/issues/336",
+      "risk": "A privacy bug in the staff export has no owner after 7 days.",
+      "background": "Raised in the December 16 sync and nobody took it."
+    },
+    {
+      "id": "E4",
+      "source": "github",
+      "rule": "milestone_overdue",
+      "severity": "high",
+      "evidence": "https://github.example/larkspur/booking-app/milestone/2",
+      "risk": "Reschedule and reminders is 7 days late with 7 items open.",
+      "background": "Due December 11."
+    },
+    {
+      "id": "E5",
+      "source": "github",
+      "rule": "stale_pr",
+      "severity": "medium",
+      "evidence": "https://github.example/larkspur/booking-app/pull/326",
+      "risk": "Portuguese strings have sat for 10 days.",
+      "background": "Waiting for a Portuguese speaker."
+    },
+    {
+      "id": "E6",
+      "source": "github",
+      "rule": "reopened_issue",
+      "severity": "medium",
+      "evidence": "https://github.example/larkspur/booking-app/issues/302",
+      "risk": "Slots are an hour off again.",
+      "background": "The first fix didn't cover Arizona, where Saguaro Dental is."
+    },
+    {
+      "id": "E7",
+      "source": "github",
+      "rule": "owner_overload",
+      "severity": "medium",
+      "evidence": "https://github.example/larkspur/booking-app/issues/306",
+      "risk": "Tobias owns 9 open items.",
+      "background": "Reviews and the load test are waiting on the same person."
+    },
+    {
+      "id": "E8",
+      "source": "github",
+      "rule": "milestone_at_risk",
+      "severity": "medium",
+      "evidence": "https://github.example/larkspur/booking-app/milestone/3",
+      "risk": "Pilot launch is 5 days away and 36.8% done.",
+      "background": "12 of 19 items are open."
+    },
+    {
+      "id": "E9",
+      "source": "jira",
+      "rule": "unassigned_blocker",
+      "severity": "high",
+      "evidence": "https://jira.example/browse/BOOK-15",
+      "risk": "Saguaro's data processing agreement has no owner after 9 days.",
+      "background": "No draft has been sent and their lawyer needs about a week."
+    },
+    {
+      "id": "E10",
+      "source": "jira",
+      "rule": "owner_overload",
+      "severity": "medium",
+      "evidence": "https://jira.example/browse/BOOK-5",
+      "risk": "Callum owns 8 open items.",
+      "background": "All of the production setup, just before leave."
+    }
+  ],
+  "only_in_text": [
+    {
+      "id": "T1",
+      "risk": "Callum is the only person who can deploy to production and is on leave December 21 to January 1, across the December 23 launch. No cover is agreed.",
+      "sources": [
+        "notes/2026-12-09-weekly-sync.md",
+        "notes/2026-12-16-weekly-sync.md",
+        "jira:BOOK-18"
+      ]
+    },
+    {
+      "id": "T2",
+      "risk": "The waitlist was promised to Saguaro after scope was fixed on November 4. It needs about two weeks and the launch date didn't move.",
+      "sources": [
+        "notes/2026-11-04-weekly-sync.md",
+        "notes/2026-12-09-weekly-sync.md",
+        "notes/2026-12-10-saguaro-dental-call.md",
+        "notes/2026-12-16-weekly-sync.md",
+        "github:larkspur/booking-app#334",
+        "jira:BOOK-24"
+      ]
+    },
+    {
+      "id": "T3",
+      "risk": "The email plan allows 200 a day and the pilot needs about 600. The request isn't sent and approval can take 10 business days, which is already past launch.",
+      "sources": [
+        "notes/2026-11-18-weekly-sync.md",
+        "notes/2026-12-02-weekly-sync.md",
+        "notes/2026-12-16-weekly-sync.md",
+        "jira:BOOK-8"
+      ]
+    },
+    {
+      "id": "T4",
+      "risk": "The load test has been carried over in every sync since November 18, with about 50 clients expected at once on launch day.",
+      "sources": [
+        "notes/2026-11-18-weekly-sync.md",
+        "notes/2026-11-24-weekly-sync.md",
+        "notes/2026-12-02-weekly-sync.md",
+        "notes/2026-12-09-weekly-sync.md",
+        "notes/2026-12-16-weekly-sync.md",
+        "github:larkspur/booking-app#324"
+      ]
+    },
+    {
+      "id": "T5",
+      "risk": "Reschedule was reported as done on December 16, but 6 of 24 regression cases fail and #310 and #332 are open.",
+      "sources": [
+        "notes/2026-12-16-weekly-sync.md",
+        "jira:BOOK-21",
+        "github:larkspur/booking-app#310",
+        "github:larkspur/booking-app#332"
+      ]
+    },
+    {
+      "id": "T6",
+      "risk": "Saguaro will accept a January launch only if told by December 18, the snapshot date.",
+      "sources": [
+        "notes/2026-12-10-saguaro-dental-call.md"
+      ]
+    }
+  ],
+  "should_not_flag": [
+    {
+      "item": "github:larkspur/booking-app#318",
+      "why": "Idle for 28 days, but a draft."
+    },
+    {
+      "item": "github:larkspur/booking-app#332",
+      "why": "Idle for 6 days, one short of the limit."
+    },
+    {
+      "item": "github:larkspur/booking-app#341",
+      "why": "Blocker with no owner, but less than a day old."
+    },
+    {
+      "item": "github:larkspur/booking-app#312",
+      "why": "Critical, but has an owner."
+    },
+    {
+      "item": "dachterberg",
+      "why": "Owns 7 open items, one short of the limit."
+    },
+    {
+      "item": "Booking core cleanup",
+      "why": "Past its due date, but everything is closed."
+    },
+    {
+      "item": "Payments and deposits",
+      "why": "0% done, but not due until January 29."
+    },
+    {
+      "item": "jira:BOOK-14",
+      "why": "Highest priority, but has an owner."
+    },
+    {
+      "item": "jira:BOOK-26",
+      "why": "No owner, but not a blocker."
+    },
+    {
+      "item": "jira:BOOK-28",
+      "why": "Highest priority with no owner, but one day old."
+    }
+  ]
+}

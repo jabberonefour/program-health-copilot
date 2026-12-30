@@ -1,0 +1,193 @@
+[
+  {
+    "id": "github:larkspur/booking-app#302",
+    "title": "Slots shift by one hour after clocks change",
+    "author": "hpellworth",
+    "body": "In staging, a slot saved as 9:00 before November 1 now shows as 8:00 on the booking page. Anything booked across the clock change is off by an hour.",
+    "comments": [
+      {
+        "author": "iokafor",
+        "created_at": "2026-11-10T16:00:00+00:00",
+        "body": "Fixed by #307. Slot times are stored in UTC and converted when we show them. Closing."
+      },
+      {
+        "author": "hpellworth",
+        "created_at": "2026-12-15T18:20:00+00:00",
+        "body": "Reopening. Saguaro Dental is in Arizona, which doesn't change its clocks, and their test slots show an hour early. The conversion uses the server's time zone, not the clinic's."
+      }
+    ]
+  },
+  {
+    "id": "github:larkspur/booking-app#306",
+    "title": "Reminder emails sent twice",
+    "author": "hpellworth",
+    "body": "Some test clients get the 24-hour reminder twice, a few seconds apart. Seen 4 times out of 30 bookings in staging.",
+    "comments": [
+      {
+        "author": "twrenfield",
+        "created_at": "2026-11-13T16:00:00+00:00",
+        "body": "#309 skips the reminder if one was already sent. Closing."
+      },
+      {
+        "author": "hpellworth",
+        "created_at": "2026-11-20T17:00:00+00:00",
+        "body": "Reopening, still happens when the worker restarts partway through a job. 2 out of 30 this time."
+      },
+      {
+        "author": "twrenfield",
+        "created_at": "2026-12-03T16:00:00+00:00",
+        "body": "#321 makes the task safe to retry. Closing."
+      },
+      {
+        "author": "hpellworth",
+        "created_at": "2026-12-14T17:45:00+00:00",
+        "body": "Reopening again. After Friday's staging deploy, 6 out of 30 bookings got two reminders."
+      },
+      {
+        "author": "cdrossi",
+        "created_at": "2026-12-14T19:10:00+00:00",
+        "body": "Staging has two reminder workers running. The old one wasn't stopped by the deploy. Production would do the same with the current setup."
+      },
+      {
+        "author": "twrenfield",
+        "created_at": "2026-12-17T15:10:00+00:00",
+        "body": "#340 limits it to one worker per environment. I also want a unique key on sent reminders so this can't come back a fourth way, but I haven't started that."
+      }
+    ]
+  },
+  {
+    "id": "github:larkspur/booking-app#310",
+    "title": "Let clients reschedule from the confirmation email",
+    "author": "nvoss",
+    "body": "Clients should be able to move their appointment from a link in the confirmation email, without phoning the clinic.",
+    "comments": [
+      {
+        "author": "dachterberg",
+        "created_at": "2026-12-07T16:00:00+00:00",
+        "body": "The page works. #332 adds the link to the email."
+      },
+      {
+        "author": "hpellworth",
+        "created_at": "2026-12-11T20:00:00+00:00",
+        "body": "Tested #332. The link works once. If the client opens it again after moving the appointment, they get a server error."
+      }
+    ]
+  },
+  {
+    "id": "github:larkspur/booking-app#312",
+    "title": "Two clients can book the same slot",
+    "author": "hpellworth",
+    "body": "Two browsers, same slot, both press Book within about a second. Both get a confirmation email and the staff member has two clients at 10:00.",
+    "comments": [
+      {
+        "author": "iokafor",
+        "created_at": "2026-11-19T16:10:00+00:00",
+        "body": "#316 locks the slot while the booking is being saved."
+      },
+      {
+        "author": "nvoss",
+        "created_at": "2026-12-02T18:00:00+00:00",
+        "body": "Fernhollow asked about this one by name. They were burned by it with their last system."
+      },
+      {
+        "author": "hpellworth",
+        "created_at": "2026-12-16T21:00:00+00:00",
+        "body": "Still happens on staging today, because #316 isn't merged."
+      }
+    ]
+  },
+  {
+    "id": "github:larkspur/booking-app#316",
+    "title": "Lock the slot while a booking is being saved",
+    "author": "iokafor",
+    "body": "Locks the slot row while a booking is saved, so the second client is told the slot has just gone. Fixes #312. Needs a review from Tobias because it touches the save path.",
+    "comments": [
+      {
+        "author": "twrenfield",
+        "created_at": "2026-11-20T21:00:00+00:00",
+        "body": "Looks right at first read. I want to check what happens when the lock times out. Will finish this week."
+      },
+      {
+        "author": "iokafor",
+        "created_at": "2026-11-24T14:30:00+00:00",
+        "body": "Added a test for the timeout. Ready for another look."
+      }
+    ]
+  },
+  {
+    "id": "github:larkspur/booking-app#324",
+    "title": "Load test the booking page with 50 clients at once",
+    "author": "twrenfield",
+    "body": "We've never tried the booking page with more than 5 people at once. Fernhollow opens its January slots on launch day and expects around 50 clients in the first few minutes.",
+    "comments": []
+  },
+  {
+    "id": "github:larkspur/booking-app#326",
+    "title": "Portuguese strings for reschedule emails",
+    "author": "dachterberg",
+    "body": "Adds the missing Portuguese strings for the reschedule emails (#322).",
+    "comments": [
+      {
+        "author": "dachterberg",
+        "created_at": "2026-12-08T14:00:00+00:00",
+        "body": "We need a Portuguese speaker to check these before I merge. Does anyone know someone?"
+      }
+    ]
+  },
+  {
+    "id": "github:larkspur/booking-app#332",
+    "title": "Reschedule link in the confirmation email",
+    "author": "dachterberg",
+    "body": "Adds the reschedule link to the confirmation email. Part of #310.",
+    "comments": [
+      {
+        "author": "hpellworth",
+        "created_at": "2026-12-11T20:00:00+00:00",
+        "body": "Server error when the link is opened a second time. Details in #310."
+      }
+    ]
+  },
+  {
+    "id": "github:larkspur/booking-app#334",
+    "title": "Waitlist for fully booked days",
+    "author": "nvoss",
+    "body": "When a day is full, let clients join a waitlist and email them if a slot opens. Saguaro Dental asked for it on the December 9 demo.",
+    "comments": [
+      {
+        "author": "twrenfield",
+        "created_at": "2026-12-10T16:30:00+00:00",
+        "body": "This is about two weeks of work: new table, emails, and rules for who gets the slot first."
+      },
+      {
+        "author": "nvoss",
+        "created_at": "2026-12-14T16:00:00+00:00",
+        "body": "Understood. I'd still like it in the pilot if we can."
+      }
+    ]
+  },
+  {
+    "id": "github:larkspur/booking-app#336",
+    "title": "Staff export includes other staff members' clients",
+    "author": "hpellworth",
+    "body": "When a staff member exports their client list, the file has every client in the clinic, including names, emails and phone numbers of people they've never seen. The export ignores the staff filter.",
+    "comments": [
+      {
+        "author": "nvoss",
+        "created_at": "2026-12-11T18:00:00+00:00",
+        "body": "This has to be fixed before any real clinic data goes in. Marking as a blocker."
+      },
+      {
+        "author": "hpellworth",
+        "created_at": "2026-12-16T17:30:00+00:00",
+        "body": "No one has picked this up yet. Who can take it?"
+      }
+    ]
+  },
+  {
+    "id": "github:larkspur/booking-app#341",
+    "title": "Booking page errors when a service has no staff",
+    "author": "hpellworth",
+    "body": "If a service has no staff attached, the booking page shows a server error instead of an empty calendar. Found while importing Fernhollow's services.",
+    "comments": []
+  }
+]
