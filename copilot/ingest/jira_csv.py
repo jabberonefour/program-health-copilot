@@ -1,6 +1,8 @@
 """Load a Jira CSV export (Issues > Export > CSV, all fields) into WorkItems.
 
 Jira column names vary by instance, so each field tries several aliases.
+Fields with several values, such as labels and sprints, are exported as
+repeated columns with the same name, so every column is kept.
 """
 
 from __future__ import annotations
@@ -8,6 +10,7 @@ from __future__ import annotations
 import csv
 from datetime import datetime
 from pathlib import Path
+from typing import Iterator, TextIO
 
 from copilot.models import ItemType, ProjectSnapshot, WorkItem
 
@@ -29,11 +32,29 @@ ALIASES = {
 DATE_FORMATS = ("%d/%b/%y %I:%M %p", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d", "%m/%d/%Y %H:%M")
 
 
-def _get(row: dict, field: str) -> str:
+def _rows(f: TextIO) -> Iterator[dict[str, list[str]]]:
+    """Yield each row as column name -> non-blank values (csv.DictReader keeps only the last)."""
+    reader = csv.reader(f)
+    header = next(reader, [])
+    for values in reader:
+        row: dict[str, list[str]] = {}
+        for name, value in zip(header, values):
+            if value.strip():
+                row.setdefault(name, []).append(value.strip())
+        yield row
+
+
+def _get_all(row: dict[str, list[str]], field: str) -> list[str]:
     for name in ALIASES[field]:
         if row.get(name):
-            return row[name].strip()
-    return ""
+            return row[name]
+    return []
+
+
+def _get(row: dict[str, list[str]], field: str) -> str:
+    """Return the last value, which for sprints is the most recent one."""
+    values = _get_all(row, field)
+    return values[-1] if values else ""
 
 
 def _parse_date(value: str) -> datetime | None:
@@ -48,13 +69,13 @@ def _parse_date(value: str) -> datetime | None:
 def load_jira_csv(path: str | Path, base_url: str = "", project_name: str = "jira") -> ProjectSnapshot:
     items: list[WorkItem] = []
     with open(path, newline="", encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
+        for row in _rows(f):
             key = _get(row, "key")
             if not key:
                 continue
             created = _parse_date(_get(row, "created"))
             updated = _parse_date(_get(row, "updated")) or created
-            labels = [lbl for lbl in _get(row, "labels").split() if lbl]
+            labels = " ".join(_get_all(row, "labels")).split()
             priority = _get(row, "priority")
             if priority:
                 labels.append(priority)
