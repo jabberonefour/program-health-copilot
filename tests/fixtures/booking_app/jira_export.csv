@@ -1,0 +1,29 @@
+Issue key,Issue Type,Summary,Status,Assignee,Reporter,Priority,Labels,Created,Updated,Resolved,Sprint,Description
+BOOK-1,Task,Kick off with both pilot clinics,Done,Marisol Quade,Marisol Quade,Medium,pilot,02/Nov/26 10:00 AM,05/Nov/26 10:00 AM,05/Nov/26 10:00 AM,Sprint 1,"Agree dates, contacts and what the pilot covers."
+BOOK-2,Task,Sign pilot agreement with Fernhollow Clinic,Done,Nadia Voss,Marisol Quade,High,pilot legal,02/Nov/26 10:00 AM,12/Nov/26 10:00 AM,12/Nov/26 10:00 AM,Sprint 1,
+BOOK-3,Task,Sign pilot agreement with Saguaro Dental,Done,Nadia Voss,Marisol Quade,High,pilot legal,02/Nov/26 10:00 AM,18/Nov/26 10:00 AM,18/Nov/26 10:00 AM,Sprint 1,
+BOOK-4,Task,Set up the staging environment,Done,Callum Drossi,Marisol Quade,High,infra,02/Nov/26 10:00 AM,13/Nov/26 10:00 AM,13/Nov/26 10:00 AM,Sprint 1,
+BOOK-5,Task,Set up the production environment,In Progress,Callum Drossi,Marisol Quade,High,infra,16/Nov/26 10:00 AM,15/Dec/26 10:00 AM,,Sprint 4,Server and database are up. Email and the reminder worker are not connected yet.
+BOOK-6,Task,Set up database backups and test a restore,To Do,Callum Drossi,Marisol Quade,High,infra,16/Nov/26 10:00 AM,02/Dec/26 10:00 AM,,Sprint 4,"Backups must run daily. We also need to restore one, to prove it works."
+BOOK-7,Task,Buy the domain and set up certificates,Done,Callum Drossi,Marisol Quade,Medium,infra,16/Nov/26 10:00 AM,25/Nov/26 10:00 AM,25/Nov/26 10:00 AM,Sprint 2,
+BOOK-8,Task,Raise the daily limit with the email provider,To Do,Callum Drossi,Marisol Quade,High,email infra,18/Nov/26 10:00 AM,09/Dec/26 10:00 AM,,Sprint 4,Our plan allows 200 emails a day. The pilot needs about 600. The provider takes up to 10 business days to approve an increase.
+BOOK-9,Task,Set up monitoring and alerts,To Do,Callum Drossi,Marisol Quade,Medium,infra,18/Nov/26 10:00 AM,18/Nov/26 10:00 AM,,Sprint 4,
+BOOK-10,Task,Import Fernhollow staff and services,In Progress,Marisol Quade,Marisol Quade,High,pilot data,30/Nov/26 10:00 AM,17/Dec/26 10:00 AM,,Sprint 4,"12 staff, 31 services."
+BOOK-11,Task,Import Saguaro Dental staff and services,To Do,Marisol Quade,Marisol Quade,High,pilot data,30/Nov/26 10:00 AM,10/Dec/26 10:00 AM,,Sprint 4,Waiting for the data processing agreement (BOOK-15).
+BOOK-12,Task,Train front desk staff at both clinics,To Do,Nadia Voss,Marisol Quade,Medium,pilot training,30/Nov/26 10:00 AM,09/Dec/26 10:00 AM,,Sprint 4,"One hour per clinic, the day before launch."
+BOOK-13,Task,Write the support rota for pilot week,To Do,Marisol Quade,Marisol Quade,Medium,pilot support,30/Nov/26 10:00 AM,16/Dec/26 10:00 AM,,Sprint 4,"Who answers when a clinic calls, December 23 to January 8."
+BOOK-14,Task,Finish the privacy review with legal,In Progress,Nadia Voss,Marisol Quade,Highest,legal privacy,30/Nov/26 10:00 AM,16/Dec/26 10:00 AM,,Sprint 4,"Legal has the data map. Two questions are open: how long we keep client records, and who can export them."
+BOOK-15,Task,Get the data processing agreement signed by Saguaro Dental,To Do,,Marisol Quade,Highest,legal pilot,09/Dec/26 09:30 AM,09/Dec/26 09:30 AM,,Sprint 4,Saguaro's lawyer needs this before they send us any client data. Not covered by the pilot agreement in BOOK-3.
+BOOK-16,Task,Write a rollback plan for launch day,To Do,Callum Drossi,Marisol Quade,High,infra pilot,02/Dec/26 10:00 AM,02/Dec/26 10:00 AM,,Sprint 4,
+BOOK-17,Task,Write the production deploy runbook,To Do,Callum Drossi,Marisol Quade,High,infra docs,02/Dec/26 10:00 AM,09/Dec/26 10:00 AM,,Sprint 4,So that someone other than Callum can deploy.
+BOOK-18,Task,Give a second person production access,To Do,Callum Drossi,Marisol Quade,High,infra,09/Dec/26 10:00 AM,09/Dec/26 10:00 AM,,Sprint 4,Only Callum can deploy to production today.
+BOOK-19,Task,Connect the reminder worker in production,In Progress,Callum Drossi,Marisol Quade,Medium,infra email,09/Dec/26 10:00 AM,14/Dec/26 10:00 AM,,Sprint 4,On hold until we fix the double reminders seen in staging.
+BOOK-20,Task,Write the pilot test plan,Done,Hana Pellworth,Marisol Quade,Medium,testing,16/Nov/26 10:00 AM,01/Dec/26 10:00 AM,01/Dec/26 10:00 AM,Sprint 2,
+BOOK-21,Task,Full regression pass on rescheduling,In Progress,Hana Pellworth,Marisol Quade,High,testing,02/Dec/26 10:00 AM,16/Dec/26 10:00 AM,,Sprint 4,18 of 24 cases pass. The 6 failures all come from opening the reschedule link twice.
+BOOK-22,Task,Accessibility check of the booking page,To Do,Hana Pellworth,Marisol Quade,Medium,testing,02/Dec/26 10:00 AM,10/Dec/26 10:00 AM,,Sprint 4,
+BOOK-23,Task,Build the pilot feedback form,Done,Nadia Voss,Marisol Quade,Low,pilot,02/Dec/26 10:00 AM,11/Dec/26 10:00 AM,11/Dec/26 10:00 AM,Sprint 3,
+BOOK-24,Task,Confirm scope and date for the waitlist,To Do,Nadia Voss,Marisol Quade,Medium,scope,09/Dec/26 10:00 AM,14/Dec/26 10:00 AM,,Sprint 4,Saguaro asked for it. Not in the signed pilot scope.
+BOOK-25,Task,Send the weekly status to both clinics,In Progress,Marisol Quade,Marisol Quade,Low,pilot,16/Nov/26 10:00 AM,16/Dec/26 10:00 AM,,Sprint 4,
+BOOK-26,Task,Choose a payment provider for deposits,To Do,,Marisol Quade,Medium,payments,18/Nov/26 10:00 AM,20/Nov/26 10:00 AM,,Backlog,Not needed for the pilot.
+BOOK-27,Task,Support online group bookings,Won't Do,Nadia Voss,Marisol Quade,Low,scope,05/Nov/26 10:00 AM,11/Nov/26 10:00 AM,11/Nov/26 10:00 AM,Backlog,Neither pilot clinic needs it.
+BOOK-28,Bug,Booking page is blank on Fernhollow's front desk tablet,To Do,,Nadia Voss,Highest,bug pilot,17/Dec/26 03:40 PM,17/Dec/26 03:40 PM,,Sprint 4,Old tablet browser. Reported by Fernhollow this afternoon.

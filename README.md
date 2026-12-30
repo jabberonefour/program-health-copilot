@@ -12,6 +12,15 @@ python -m copilot.cli jira my_export.csv --base-url https://yourco.atlassian.net
 python -m copilot.cli fixture tests/fixtures/sample_snapshot.json --now 2026-11-30T12:00:00+00:00
 ```
 
+There is also a larger sample: seven weeks of invented history for a team building a booking app. The people, clinics and links are all made up.
+
+```bash
+python -m copilot.cli fixture tests/fixtures/booking_app/github_snapshot.json --now 2026-12-18T17:00:00+00:00
+python -m copilot.cli jira tests/fixtures/booking_app/jira_export.csv --base-url https://jira.example --now 2026-12-18T17:00:00+00:00
+```
+
+The same folder has issue comments (`github_threads.json`) and meeting notes (`notes/`), which nothing reads yet. `tests/fixtures/booking_app_answer_key.json` lists the planted risks. It sits outside the folder so the copilot never reads its own answers.
+
 Sample output (demo fixture):
 
 ```
