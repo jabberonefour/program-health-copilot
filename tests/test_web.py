@@ -77,6 +77,16 @@ def test_a_report_about_other_data_is_not_shown(sources, tmp_path, change):
     assert (data["report_state"], data["report"]) == ("outdated", None)
 
 
+def test_the_committed_sample_report_matches_the_sample_data(sources):
+    """If this fails, the sample data or a rule changed. Run `report --demo --save` again."""
+    web, _ = client(sources, report_path=demo.REPORT)
+    data = web.get("/api/dashboard").json()
+    assert data["report_state"] == "ready"
+    for c in [c for r in data["report"]["risks"] + data["report"]["text_risks"] for cl in r["claims"] for c in cl["citations"]]:
+        source = web.get("/api/source", params={"id": c["source"]}).json()
+        assert any(c["title"] == p["title"] and c["quote"] in p["text"] for p in source["pieces"]), c
+
+
 def test_sources_show_their_text_and_no_dead_links(sources):
     web, _ = client(sources)
     note = web.get("/api/source", params={"id": "notes/2026-12-16-weekly-sync.md"}).json()

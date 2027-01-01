@@ -70,7 +70,7 @@ Open http://localhost:8000. Press Control+C in Terminal to stop. Only your own c
 - **Dashboard:** status, score, milestones and flagged risks, straight from the rules. It never calls a model, so it opens right away.
 - **Chat:** cited answers. Click a source number to see the quote highlighted in the original text. This needs a key (see Setup). Without one, it lists the closest sources instead. Each question is answered on its own, with no memory of the last one.
 
-The written explanations on the dashboard come from a saved report, because writing one takes several minutes on a free key. Save one with:
+The written explanations on the dashboard come from a saved report, because writing one takes several minutes on a free key. The sample project comes with one that Gemini wrote on January 1, 2027. To write a new one:
 
 ```bash
 python -m copilot.cli report --demo --save data/booking_app_report.json
