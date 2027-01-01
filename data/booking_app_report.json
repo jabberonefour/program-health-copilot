@@ -1,0 +1,688 @@
+{
+  "project": "larkspur/booking-app",
+  "as_of": "2026-12-18T17:00:00+00:00",
+  "status": "red",
+  "score": 15,
+  "stats": {
+    "open_issues": 39,
+    "open_prs": 5,
+    "closed_last_7_days": 2,
+    "signals_by_severity": {
+      "high": 5,
+      "medium": 5
+    }
+  },
+  "summary": [
+    {
+      "text": "The rule engine evaluates the program status as red with a health score of 15 out of 100, even though Marisol planned to report yellow to the clinics.",
+      "citations": [
+        {
+          "source": "overview",
+          "title": "Computed project health",
+          "url": "",
+          "quote": "Status: red. Health score: 15 out of 100."
+        },
+        {
+          "source": "notes/2026-12-16-weekly-sync.md",
+          "title": "Weekly sync, December 16, 2026 (Status given to the group)",
+          "url": "notes/2026-12-16-weekly-sync.md",
+          "quote": "Marisol will report yellow to the clinics this week."
+        }
+      ]
+    },
+    {
+      "text": "Milestone Reschedule and reminders is 7 days overdue at 46.2% done, while Pilot launch is due in 5 days at 36.8% completion.",
+      "citations": [
+        {
+          "source": "signal:5",
+          "title": "Rule engine: milestone_overdue",
+          "url": "https://github.example/larkspur/booking-app/milestone/2",
+          "quote": "Milestone 'Reschedule and reminders' is 7 days overdue with 7 open items (46.2% done)"
+        },
+        {
+          "source": "signal:10",
+          "title": "Rule engine: milestone_at_risk",
+          "url": "https://github.example/larkspur/booking-app/milestone/3",
+          "quote": "Milestone 'Pilot launch' is due in 5 days but only 36.8% done"
+        }
+      ]
+    },
+    {
+      "text": "Saguaro Dental requires confirmation by December 18 if launch will be postponed to January, while unassigned blockers and double booking bugs remain unresolved.",
+      "citations": [
+        {
+          "source": "notes/2026-12-10-saguaro-dental-call.md",
+          "title": "Call with Saguaro Dental, December 10, 2026",
+          "url": "notes/2026-12-10-saguaro-dental-call.md",
+          "quote": "They would accept a launch in January if we tell them by December 18."
+        },
+        {
+          "source": "signal:3",
+          "title": "Rule engine: unassigned_blocker",
+          "url": "https://github.example/larkspur/booking-app/issues/336",
+          "quote": "Blocker 'Staff export includes other staff members' clients' has no owner after 7 days"
+        },
+        {
+          "source": "notes/2026-12-16-weekly-sync.md",
+          "title": "Weekly sync, December 16, 2026 (Discussed)",
+          "url": "notes/2026-12-16-weekly-sync.md",
+          "quote": "Hana can still double book a slot on staging."
+        }
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "rule": "stale_pr",
+      "severity": "high",
+      "summary": "PR 'Lock the slot while a booking is being saved' has had no activity for 24 days",
+      "evidence": [
+        "https://github.example/larkspur/booking-app/pull/316"
+      ],
+      "claims": [
+        {
+          "text": "The pull request locks slot rows during booking saves to prevent double bookings, an issue Fernhollow specifically raised due to past problems.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#316",
+              "title": "larkspur/booking-app#316: Lock the slot while a booking is being saved",
+              "url": "https://github.example/larkspur/booking-app/pull/316",
+              "quote": "Locks the slot row while a booking is saved, so the second client is told the slot has just gone."
+            },
+            {
+              "source": "github:larkspur/booking-app#312",
+              "title": "larkspur/booking-app#312: Two clients can book the same slot",
+              "url": "https://github.example/larkspur/booking-app/issues/312",
+              "quote": "Fernhollow asked about this one by name. They were burned by it with their last system."
+            }
+          ]
+        },
+        {
+          "text": "The pull request has been awaiting review since November 24, leaving staging still susceptible to duplicate bookings.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#316",
+              "title": "larkspur/booking-app#316: Lock the slot while a booking is being saved",
+              "url": "https://github.example/larkspur/booking-app/pull/316",
+              "quote": "Added a test for the timeout. Ready for another look."
+            },
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Discussed)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Hana can still double book a slot on staging. #316 has had no review since November."
+            }
+          ]
+        }
+      ],
+      "next_step": "Review and merge the pending pull request to prevent duplicate slot bookings."
+    },
+    {
+      "rule": "reopened_issue",
+      "severity": "high",
+      "summary": "Issue 'Reminder emails sent twice' was reopened 2 time(s): possible quality gap",
+      "evidence": [
+        "https://github.example/larkspur/booking-app/issues/306"
+      ],
+      "claims": [
+        {
+          "text": "Staging has two reminder workers running because deploys failed to stop the old worker, causing clients to receive duplicate reminders.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#306",
+              "title": "larkspur/booking-app#306: Reminder emails sent twice",
+              "url": "https://github.example/larkspur/booking-app/issues/306",
+              "quote": "Staging has two reminder workers running. The old one wasn't stopped by the deploy. Production would do the same with the current setup."
+            }
+          ]
+        },
+        {
+          "text": "Connecting the reminder worker in production is currently on hold until staging double reminders are fixed.",
+          "citations": [
+            {
+              "source": "jira:BOOK-19",
+              "title": "BOOK-19: Connect the reminder worker in production",
+              "url": "https://jira.example/browse/BOOK-19",
+              "quote": "On hold until we fix the double reminders seen in staging."
+            }
+          ]
+        }
+      ],
+      "next_step": "Merge the single reminder worker pull request and add a unique constraint on sent reminders."
+    },
+    {
+      "rule": "unassigned_blocker",
+      "severity": "high",
+      "summary": "Blocker 'Staff export includes other staff members' clients' has no owner after 7 days",
+      "evidence": [
+        "https://github.example/larkspur/booking-app/issues/336"
+      ],
+      "claims": [
+        {
+          "text": "The staff export file exposes all clinic clients and contact info across staff members, which blocks real clinic data imports.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#336",
+              "title": "larkspur/booking-app#336: Staff export includes other staff members' clients",
+              "url": "https://github.example/larkspur/booking-app/issues/336",
+              "quote": "When a staff member exports their client list, the file has every client in the clinic, including names, emails and phone numbers of people they've never seen."
+            },
+            {
+              "source": "github:larkspur/booking-app#336",
+              "title": "larkspur/booking-app#336: Staff export includes other staff members' clients",
+              "url": "https://github.example/larkspur/booking-app/issues/336",
+              "quote": "This has to be fixed before any real clinic data goes in. Marking as a blocker."
+            }
+          ]
+        },
+        {
+          "text": "The issue has had no owner for 7 days because no engineer volunteered during the team sync.",
+          "citations": [
+            {
+              "source": "signal:3",
+              "title": "Rule engine: unassigned_blocker",
+              "url": "https://github.example/larkspur/booking-app/issues/336",
+              "quote": "Blocker 'Staff export includes other staff members' clients' has no owner after 7 days"
+            },
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Discussed)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "No one volunteered. Tobias is full and Ines is on the Arizona clock problem (#302)."
+            }
+          ]
+        }
+      ],
+      "next_step": "Assign an engineer immediately to filter staff export client lists."
+    },
+    {
+      "rule": "unassigned_blocker",
+      "severity": "high",
+      "summary": "Blocker 'Get the data processing agreement signed by Saguaro Dental' has no owner after 9 days",
+      "evidence": [
+        "https://jira.example/browse/BOOK-15"
+      ],
+      "claims": [
+        {
+          "text": "Saguaro Dental cannot send staff or client data without a signed data processing agreement, which delays importing their staff and services.",
+          "citations": [
+            {
+              "source": "notes/2026-12-10-saguaro-dental-call.md",
+              "title": "Call with Saguaro Dental, December 10, 2026",
+              "url": "notes/2026-12-10-saguaro-dental-call.md",
+              "quote": "They can't send staff or client data until the data processing agreement is signed."
+            },
+            {
+              "source": "jira:BOOK-11",
+              "title": "BOOK-11: Import Saguaro Dental staff and services",
+              "url": "https://jira.example/browse/BOOK-11",
+              "quote": "Waiting for the data processing agreement (BOOK-15)."
+            }
+          ]
+        },
+        {
+          "text": "Saguaro Dental's legal review takes about a week, but the task has had no owner after 9 days and no draft has been sent.",
+          "citations": [
+            {
+              "source": "signal:4",
+              "title": "Rule engine: unassigned_blocker",
+              "url": "https://jira.example/browse/BOOK-15",
+              "quote": "Blocker 'Get the data processing agreement signed by Saguaro Dental' has no owner after 9 days"
+            },
+            {
+              "source": "notes/2026-12-10-saguaro-dental-call.md",
+              "title": "Call with Saguaro Dental, December 10, 2026",
+              "url": "notes/2026-12-10-saguaro-dental-call.md",
+              "quote": "Their lawyer needs about a week once they get our draft. We haven't sent a draft."
+            },
+            {
+              "source": "notes/2026-12-09-weekly-sync.md",
+              "title": "Weekly sync, December 9, 2026 (Discussed)",
+              "url": "notes/2026-12-09-weekly-sync.md",
+              "quote": "We didn't pick an owner."
+            }
+          ]
+        }
+      ],
+      "next_step": "Assign an owner to send the draft agreement to Saguaro Dental immediately."
+    },
+    {
+      "rule": "milestone_overdue",
+      "severity": "high",
+      "summary": "Milestone 'Reschedule and reminders' is 7 days overdue with 7 open items (46.2% done)",
+      "evidence": [
+        "https://github.example/larkspur/booking-app/milestone/2"
+      ],
+      "claims": [
+        {
+          "text": "The milestone was due on 2026-12-11 and is 7 days overdue with 7 open items remaining.",
+          "citations": [
+            {
+              "source": "signal:5",
+              "title": "Rule engine: milestone_overdue",
+              "url": "https://github.example/larkspur/booking-app/milestone/2",
+              "quote": "Milestone 'Reschedule and reminders' is 7 days overdue with 7 open items (46.2% done)"
+            },
+            {
+              "source": "milestone:Reschedule and reminders",
+              "title": "Milestone: Reschedule and reminders",
+              "url": "https://github.example/larkspur/booking-app/milestone/2",
+              "quote": "Due 2026-12-11. 7 open, 6 closed, 46.2% done."
+            }
+          ]
+        },
+        {
+          "text": "Devon reported rescheduling as done except for translations, but testing revealed a server error occurs when opening reschedule links a second time.",
+          "citations": [
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Status given to the group)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Reschedule: done, according to Devon. Only the translations are left."
+            },
+            {
+              "source": "github:larkspur/booking-app#310",
+              "title": "larkspur/booking-app#310: Let clients reschedule from the confirmation email",
+              "url": "https://github.example/larkspur/booking-app/issues/310",
+              "quote": "If the client opens it again after moving the appointment, they get a server error."
+            }
+          ]
+        }
+      ],
+      "next_step": "Fix the repeat reschedule link error and complete remaining milestone tasks."
+    },
+    {
+      "rule": "stale_pr",
+      "severity": "medium",
+      "summary": "PR 'Portuguese strings for reschedule emails' has had no activity for 10 days",
+      "evidence": [
+        "https://github.example/larkspur/booking-app/pull/326"
+      ],
+      "claims": [
+        {
+          "text": "The pull request adds missing Portuguese strings for reschedule emails, but progress is stalled waiting for a Portuguese speaker to verify them.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#326",
+              "title": "larkspur/booking-app#326: Portuguese strings for reschedule emails",
+              "url": "https://github.example/larkspur/booking-app/pull/326",
+              "quote": "Adds the missing Portuguese strings for the reschedule emails (#322)."
+            },
+            {
+              "source": "github:larkspur/booking-app#326",
+              "title": "larkspur/booking-app#326: Portuguese strings for reschedule emails",
+              "url": "https://github.example/larkspur/booking-app/pull/326",
+              "quote": "We need a Portuguese speaker to check these before I merge. Does anyone know someone?"
+            }
+          ]
+        }
+      ],
+      "next_step": "Engage a Portuguese speaker to review and validate the translation strings."
+    },
+    {
+      "rule": "reopened_issue",
+      "severity": "medium",
+      "summary": "Issue 'Slots shift by one hour after clocks change' was reopened 1 time(s): possible quality gap",
+      "evidence": [
+        "https://github.example/larkspur/booking-app/issues/302"
+      ],
+      "claims": [
+        {
+          "text": "The issue was reopened because Saguaro Dental test slots appeared an hour early in Arizona, which does not observe clock changes.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#302",
+              "title": "larkspur/booking-app#302: Slots shift by one hour after clocks change",
+              "url": "https://github.example/larkspur/booking-app/issues/302",
+              "quote": "Reopening. Saguaro Dental is in Arizona, which doesn't change its clocks, and their test slots show an hour early."
+            }
+          ]
+        },
+        {
+          "text": "The previous fix failed because slot conversion uses the server time zone rather than the clinic time zone.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#302",
+              "title": "larkspur/booking-app#302: Slots shift by one hour after clocks change",
+              "url": "https://github.example/larkspur/booking-app/issues/302",
+              "quote": "The conversion uses the server's time zone, not the clinic's."
+            }
+          ]
+        }
+      ],
+      "next_step": "Adjust the time conversion logic to respect each clinic local time zone."
+    },
+    {
+      "rule": "owner_overload",
+      "severity": "medium",
+      "summary": "twrenfield owns 9 open items (threshold 8)",
+      "evidence": [
+        "https://github.example/larkspur/booking-app/issues/306",
+        "https://github.example/larkspur/booking-app/issues/324",
+        "https://github.example/larkspur/booking-app/issues/329",
+        "https://github.example/larkspur/booking-app/issues/331",
+        "https://github.example/larkspur/booking-app/issues/333",
+        "https://github.example/larkspur/booking-app/issues/334",
+        "https://github.example/larkspur/booking-app/issues/335",
+        "https://github.example/larkspur/booking-app/issues/339",
+        "https://github.example/larkspur/booking-app/pull/340"
+      ],
+      "claims": [
+        {
+          "text": "Tobias Wrenfield owns 9 open items across critical features, performance, and compliance, exceeding the limit of 8.",
+          "citations": [
+            {
+              "source": "signal:8",
+              "title": "Rule engine: owner_overload",
+              "url": "https://github.example/larkspur/booking-app/issues/306",
+              "quote": "twrenfield owns 9 open items (threshold 8)"
+            }
+          ]
+        },
+        {
+          "text": "Due to workload constraints, Tobias has been unable to start the booking page load test or review the double booking pull request.",
+          "citations": [
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Discussed)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Tobias is full and Ines is on the Arizona clock problem (#302)."
+            },
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Discussed)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Load test: not started. Tobias asked if we could skip it. No decision."
+            },
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Discussed)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "#316 has had no review since November."
+            }
+          ]
+        }
+      ],
+      "next_step": "Reassign non-critical issues from Tobias Wrenfield to other available engineers."
+    },
+    {
+      "rule": "owner_overload",
+      "severity": "medium",
+      "summary": "Callum Drossi owns 8 open items (threshold 8)",
+      "evidence": [
+        "https://jira.example/browse/BOOK-5",
+        "https://jira.example/browse/BOOK-6",
+        "https://jira.example/browse/BOOK-8",
+        "https://jira.example/browse/BOOK-9",
+        "https://jira.example/browse/BOOK-16",
+        "https://jira.example/browse/BOOK-17",
+        "https://jira.example/browse/BOOK-18",
+        "https://jira.example/browse/BOOK-19"
+      ],
+      "claims": [
+        {
+          "text": "Callum Drossi owns 8 open infrastructure tasks, reaching the overload threshold of 8 items.",
+          "citations": [
+            {
+              "source": "signal:9",
+              "title": "Rule engine: owner_overload",
+              "url": "https://jira.example/browse/BOOK-5",
+              "quote": "Callum Drossi owns 8 open items (threshold 8)"
+            }
+          ]
+        },
+        {
+          "text": "Callum reported production is about 70% ready, but his last day before leave is Friday, December 18, and launch day cover has not been agreed.",
+          "citations": [
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Status given to the group)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Production: about 70% ready, according to Callum."
+            },
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Discussed)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Callum's last day before leave is Friday, December 18. Cover for launch day hasn't been agreed."
+            }
+          ]
+        }
+      ],
+      "next_step": "Hand over critical infrastructure responsibilities before Callum departs on leave."
+    },
+    {
+      "rule": "milestone_at_risk",
+      "severity": "medium",
+      "summary": "Milestone 'Pilot launch' is due in 5 days but only 36.8% done",
+      "evidence": [
+        "https://github.example/larkspur/booking-app/milestone/3"
+      ],
+      "claims": [
+        {
+          "text": "Milestone Pilot launch is due in 5 days on 2026-12-23, but only 36.8% of tasks are completed with 12 open items remaining.",
+          "citations": [
+            {
+              "source": "signal:10",
+              "title": "Rule engine: milestone_at_risk",
+              "url": "https://github.example/larkspur/booking-app/milestone/3",
+              "quote": "Milestone 'Pilot launch' is due in 5 days but only 36.8% done"
+            },
+            {
+              "source": "milestone:Pilot launch",
+              "title": "Milestone: Pilot launch",
+              "url": "https://github.example/larkspur/booking-app/milestone/3",
+              "quote": "Due 2026-12-23. 12 open, 7 closed, 36.8% done."
+            }
+          ]
+        },
+        {
+          "text": "High priority blockers in the milestone remain unassigned, including data export privacy leaks and server errors on services without assigned staff.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#336",
+              "title": "larkspur/booking-app#336: Staff export includes other staff members' clients",
+              "url": "https://github.example/larkspur/booking-app/issues/336",
+              "quote": "State: open. Assigned to: nobody. Labels: bug, privacy, blocker. Milestone: Pilot launch."
+            },
+            {
+              "source": "github:larkspur/booking-app#341",
+              "title": "larkspur/booking-app#341: Booking page errors when a service has no staff",
+              "url": "https://github.example/larkspur/booking-app/issues/341",
+              "quote": "State: open. Assigned to: nobody. Labels: bug, blocker. Milestone: Pilot launch."
+            }
+          ]
+        }
+      ],
+      "next_step": "Triage open pilot tasks to reduce scope and address unassigned blockers."
+    }
+  ],
+  "text_risks": [
+    {
+      "title": "Decision required today on postponing Saguaro Dental launch",
+      "claims": [
+        {
+          "text": "Saguaro Dental requires notification by December 18 if their launch will be deferred to January, after which their front desk schedule is locked.",
+          "citations": [
+            {
+              "source": "notes/2026-12-10-saguaro-dental-call.md",
+              "title": "Call with Saguaro Dental, December 10, 2026",
+              "url": "notes/2026-12-10-saguaro-dental-call.md",
+              "quote": "They would accept a launch in January if we tell them by December 18. After that, their front desk schedule is fixed."
+            }
+          ]
+        }
+      ],
+      "next_step": "Notify Saguaro Dental today if the pilot launch will be deferred to January."
+    },
+    {
+      "title": "Single-person production access risk with upcoming engineer leave",
+      "claims": [
+        {
+          "text": "Callum Drossi is the only team member who can deploy to production today, and his last day before leave is Friday, December 18.",
+          "citations": [
+            {
+              "source": "jira:BOOK-18",
+              "title": "BOOK-18: Give a second person production access",
+              "url": "https://jira.example/browse/BOOK-18",
+              "quote": "Only Callum can deploy to production today."
+            },
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Discussed)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Callum's last day before leave is Friday, December 18."
+            }
+          ]
+        },
+        {
+          "text": "Callum will be on leave from December 21 to January 1, yet operational cover for launch day has not been established.",
+          "citations": [
+            {
+              "source": "notes/2026-12-09-weekly-sync.md",
+              "title": "Weekly sync, December 9, 2026 (Discussed)",
+              "url": "notes/2026-12-09-weekly-sync.md",
+              "quote": "Callum is on leave from December 21 to January 1. Marisol will look at who covers."
+            },
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Discussed)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Cover for launch day hasn't been agreed."
+            }
+          ]
+        }
+      ],
+      "next_step": "Grant production access to a secondary engineer and formalize launch day operational cover."
+    },
+    {
+      "title": "Email provider daily sending limit will be exceeded during the pilot",
+      "claims": [
+        {
+          "text": "The existing email account permits 200 emails a day, but the pilot requires about 600 daily emails across confirmations, reminders, and reschedules.",
+          "citations": [
+            {
+              "source": "jira:BOOK-8",
+              "title": "BOOK-8: Raise the daily limit with the email provider",
+              "url": "https://jira.example/browse/BOOK-8",
+              "quote": "Our plan allows 200 emails a day. The pilot needs about 600."
+            },
+            {
+              "source": "notes/2026-11-18-weekly-sync.md",
+              "title": "Weekly sync, November 18, 2026 (Discussed)",
+              "url": "notes/2026-11-18-weekly-sync.md",
+              "quote": "With confirmations, reminders and reschedules, the pilot needs about 600."
+            }
+          ]
+        },
+        {
+          "text": "Approval for a limit increase takes up to 10 business days, yet the submission form has not been sent and has repeatedly been carried over.",
+          "citations": [
+            {
+              "source": "jira:BOOK-8",
+              "title": "BOOK-8: Raise the daily limit with the email provider",
+              "url": "https://jira.example/browse/BOOK-8",
+              "quote": "The provider takes up to 10 business days to approve an increase."
+            },
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Discussed)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Email limit: form not sent."
+            },
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Actions)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Callum: email limit (carried over)"
+            }
+          ]
+        }
+      ],
+      "next_step": "Submit the email limit increase form to the provider without delay."
+    },
+    {
+      "title": "Unplanned waitlist feature promised to Saguaro Dental",
+      "claims": [
+        {
+          "text": "Nadia told Saguaro Dental that the waitlist feature would be included in the pilot, and their office manager informed front desk staff.",
+          "citations": [
+            {
+              "source": "notes/2026-12-09-weekly-sync.md",
+              "title": "Weekly sync, December 9, 2026 (Discussed)",
+              "url": "notes/2026-12-09-weekly-sync.md",
+              "quote": "Nadia told Saguaro the waitlist would be in the pilot, and has added it to the Pilot launch milestone (#334)."
+            },
+            {
+              "source": "notes/2026-12-10-saguaro-dental-call.md",
+              "title": "Call with Saguaro Dental, December 10, 2026",
+              "url": "notes/2026-12-10-saguaro-dental-call.md",
+              "quote": "The office manager is counting on the waitlist and has already told the front desk about it."
+            }
+          ]
+        },
+        {
+          "text": "Tobias estimates the waitlist requires about two weeks of work, conflicting with the decision that pilot scope was fixed.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#334",
+              "title": "larkspur/booking-app#334: Waitlist for fully booked days",
+              "url": "https://github.example/larkspur/booking-app/issues/334",
+              "quote": "This is about two weeks of work: new table, emails, and rules for who gets the slot first."
+            },
+            {
+              "source": "notes/2026-11-04-weekly-sync.md",
+              "title": "Weekly sync, November 4, 2026 (Decisions)",
+              "url": "notes/2026-11-04-weekly-sync.md",
+              "quote": "Pilot scope is fixed as of today. Anything new goes to the January list."
+            }
+          ]
+        }
+      ],
+      "next_step": "Inform Saguaro Dental that the waitlist feature must be deferred until January."
+    },
+    {
+      "title": "Rescheduling functionality prematurely reported as complete",
+      "claims": [
+        {
+          "text": "Devon reported reschedule as complete with only translations remaining, but regression testing shows 6 failures out of 24 cases.",
+          "citations": [
+            {
+              "source": "notes/2026-12-16-weekly-sync.md",
+              "title": "Weekly sync, December 16, 2026 (Status given to the group)",
+              "url": "notes/2026-12-16-weekly-sync.md",
+              "quote": "Reschedule: done, according to Devon. Only the translations are left."
+            },
+            {
+              "source": "jira:BOOK-21",
+              "title": "BOOK-21: Full regression pass on rescheduling",
+              "url": "https://jira.example/browse/BOOK-21",
+              "quote": "18 of 24 cases pass. The 6 failures all come from opening the reschedule link twice."
+            }
+          ]
+        },
+        {
+          "text": "When a client opens the reschedule link a second time after moving an appointment, the system throws a server error.",
+          "citations": [
+            {
+              "source": "github:larkspur/booking-app#310",
+              "title": "larkspur/booking-app#310: Let clients reschedule from the confirmation email",
+              "url": "https://github.example/larkspur/booking-app/issues/310",
+              "quote": "If the client opens it again after moving the appointment, they get a server error."
+            }
+          ]
+        }
+      ],
+      "next_step": "Correct the server error caused by opening the reschedule link multiple times."
+    }
+  ],
+  "dropped_claims": [],
+  "evidence_left_out": 0,
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "calls": 2,
+    "input_tokens": 23504,
+    "output_tokens": 29033,
+    "estimated_cost_usd": 0.2530035
+  }
+}

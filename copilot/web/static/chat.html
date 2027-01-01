@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat · Program Health Copilot</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/app.css">
+<script type="module" src="/static/chat.js"></script>
+</head>
+<body class="chat-page">
+<header class="top">
+  <a class="brand" href="/">Program Health Copilot</a>
+  <nav><a href="/">Dashboard</a><a href="/chat" aria-current="page">Chat</a></nav>
+</header>
+<main class="chat">
+  <div class="heading"><h1 id="project">Loading…</h1><p id="as-of" class="muted"></p></div>
+  <div id="notice"></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="suggestions" class="suggestions"></div>
+  <form id="ask">
+    <label class="sr" for="question">Your question</label>
+    <input id="question" autocomplete="off" placeholder="Ask about the project" required>
+    <button type="submit">Ask</button>
+  </form>
+  <p class="muted small">Each question is answered on its own, so name what you mean instead of writing “it” or “that”.
+    <button type="button" id="clear" class="linklike" hidden>Clear chat</button></p>
+</main>
+</body>
+</html>

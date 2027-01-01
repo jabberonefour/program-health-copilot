@@ -7,6 +7,7 @@ Examples:
     python -m copilot.cli github owner/repo --json > report.json
     python -m copilot.cli report --repo owner/repo --notes notes/
     python -m copilot.cli ask "What is blocking launch?" --repo owner/repo --notes notes/
+    python -m copilot.cli serve
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import json
 import os
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -104,6 +106,11 @@ def run_ai(args: argparse.Namespace) -> int:
             return 0
         result = status.write_report(health, evidence, make_llm(args.model), now)
         text = status.render_report(result)
+        if args.save:
+            path = Path(args.save)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(result.to_dict(), indent=2) + "\n", encoding="utf-8")
+            print(f"Saved to {path}", file=sys.stderr)
     else:
         if args.dry_run:
             for n, e in enumerate(qa.retrieve(args.question, Index(evidence)), 1):
@@ -114,6 +121,31 @@ def run_ai(args: argparse.Namespace) -> int:
         result = qa.answer(args.question, index, llm, now)
         text = qa.render_answer(result)
     print(json.dumps(result.to_dict(), indent=2) if args.json else text)
+    return 0
+
+
+def use_demo(args: argparse.Namespace) -> None:
+    """Point every source at the invented booking-app project."""
+    from copilot.web import demo
+    for key, value in demo.SOURCES.items():
+        setattr(args, key, value)
+
+
+def run_server(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from copilot.llm import GeminiEmbedder, make_llm
+    from copilot.web import demo
+    from copilot.web.app import create_app
+
+    now = datetime.fromisoformat(args.now) if args.now else datetime.now(timezone.utc)
+    snap, notes = load_sources(args)
+    report = Path(args.report) if args.report else demo.REPORT if args.demo else None
+    app = create_app(snap, notes, now, report_path=report, make_llm=lambda: make_llm(args.model),
+                     make_embedder=None if args.keyword_only else GeminiEmbedder,
+                     suggestions=demo.SUGGESTIONS if args.demo else None, sample=args.demo)
+    print(f"Open http://localhost:{args.port} in your browser. Press Control+C here to stop.", flush=True)
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     return 0
 
 
@@ -147,18 +179,38 @@ def main(argv: list[str] | None = None) -> int:
     ai.add_argument("--notes", help="Folder of meeting notes (.md or .txt)")
     ai.add_argument("--name", help="Project name to show")
     ai.add_argument("--model", choices=["gemini", "claude"], default="gemini")
-    ai.add_argument("--dry-run", action="store_true",
-                    help="No model call: report prints the prompt, ask prints the sources it would read")
+    ai.add_argument("--demo", action="store_true", help="Use the invented booking-app project")
 
-    sub.add_parser("report", parents=[common, ai], help="Write a cited status report")
-    ask = sub.add_parser("ask", parents=[common, ai], help="Answer a question with citations")
+    dry = argparse.ArgumentParser(add_help=False)
+    dry.add_argument("--dry-run", action="store_true",
+                     help="No model call: report prints the prompt, ask prints the sources it would read")
+
+    rep = sub.add_parser("report", parents=[common, ai, dry], help="Write a cited status report")
+    rep.add_argument("--save", metavar="PATH", help="Also save the report as JSON, for the dashboard")
+    ask = sub.add_parser("ask", parents=[common, ai, dry], help="Answer a question with citations")
     ask.add_argument("question")
     ask.add_argument("--keyword-only", action="store_true", help="Search without embeddings")
 
+    web = sub.add_parser("serve", parents=[ai], help="Open the dashboard and chat pages on this computer")
+    web.add_argument("--now", help="ISO datetime to evaluate against")
+    web.add_argument("--report", metavar="PATH", help="Report saved with `report --save`")
+    web.add_argument("--keyword-only", action="store_true", help="Search without embeddings")
+    web.add_argument("--host", default="127.0.0.1", help="Default: only this computer can connect")
+    web.add_argument("--port", type=int, default=8000)
+
     args = parser.parse_args(argv)
-    if args.source in ("report", "ask"):
-        if not (args.repo or args.snapshot or args.jira or args.notes):
-            parser.error("name at least one source: --repo, --snapshot, --jira or --notes")
+    if args.source in ("report", "ask", "serve"):
+        named = args.repo or args.snapshot or args.jira or args.notes
+        if args.demo and named:
+            parser.error("--demo brings its own sources, so don't name others with it")
+        if not named and args.source == "serve":
+            args.demo = True
+        if args.demo:
+            use_demo(args)
+        elif not named:
+            parser.error("name at least one source: --repo, --snapshot, --jira or --notes, or use --demo")
+        if args.source == "serve":
+            return run_server(args)
         from copilot.llm import LLMError
         try:
             return run_ai(args)
